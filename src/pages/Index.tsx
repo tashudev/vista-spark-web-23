@@ -1,48 +1,68 @@
-import { useState } from "react";
+import "./campus.css";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Wallet, ShieldCheck, Users, FileText, Scale, Check, ChevronDown, CalendarClock, LayoutGrid } from "lucide-react";
+import { ArrowRight, Wallet, ShieldCheck, Users, FileText, Scale, Check, ChevronDown, CalendarClock } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Layout, Waves } from "@/components/site/Layout";
+import { Layout } from "@/components/site/Layout";
 import { CALENDAR, FAQS, INDUSTRIES, LABOUR_CODES, SERVICES, whatsappLink } from "@/data/site";
 
 const MODULES = [
   { id: "payroll", icon: Wallet, label: "Payroll", url: "payroll", title: "Payroll that runs right, every month", text: "From attendance inputs to payslips and statutory deductions — processed accurately and on schedule.",
-    panel: { head: "March payroll run", badge: "Processed", rows: ["Attendance & LOP locked", "CTC & arrears computed", "PF / ESI / PT deducted", "Payslips released"], done: 4, stats: [["100%", "On-time runs"], ["0", "Calculation errors"]] } },
+  },
   { id: "compliance", icon: ShieldCheck, label: "Compliance", url: "compliance", title: "Every statutory obligation, tracked", text: "PF, ESI, PT, LWF, bonus and gratuity — registrations, challans and returns handled before the due date.",
-    panel: { head: "Monthly compliance", badge: "On track", rows: ["PF ECR filed", "ESIC challan paid", "PT return submitted", "LWF half-yearly due"], done: 3, stats: [["14+", "Compliance areas"], ["Pan-India", "State coverage"]] } },
+  },
   { id: "codes", icon: Scale, label: "Labour Codes", url: "labour-codes", title: "Ready for India's four Labour Codes", text: "We realign salary structures, policies and registers so your business moves to the new Codes with confidence.",
-    panel: { head: "Code readiness review", badge: "In review", rows: ["50% wage rule checked", "Policies updated", "Registers digitised", "Gratuity provisions aligned"], done: 2, stats: [["29 → 4", "Laws consolidated"], ["4", "Codes covered"]] } },
+  },
   { id: "advisory", icon: FileText, label: "HR Audit", url: "audit", title: "Audits that find gaps before inspectors do", text: "Detailed reviews of records, payroll and filings with a clear action plan for every risk found.",
-    panel: { head: "HR compliance audit", badge: "Report ready", rows: ["Registers reviewed", "Payroll sampled", "Gaps prioritised", "Action plan shared"], done: 4, stats: [["360°", "Audit scope"], ["1", "Clear action plan"]] } },
+  },
   { id: "staffing", icon: Users, label: "Staffing", url: "staffing", title: "The right people, hired faster", text: "Permanent, contract and bulk hiring with onboarding and compliance handled from day one.",
-    panel: { head: "Open positions", badge: "Hiring", rows: ["Role brief finalised", "Candidates screened", "Interviews scheduled", "Offer & onboarding"], done: 2, stats: [["Bulk", "& niche hiring"], ["Day 1", "Compliance ready"]] } },
+  },
 ];
 
-const Hero = () => (
-  <section className="relative overflow-hidden">
-    <div className="grid-pattern absolute inset-0" />
-    <div className="absolute -right-40 -top-40 h-[520px] w-[520px] rounded-full bg-accent/[0.06] blur-3xl blob" />
-    <Waves />
-    <div className="container relative grid gap-10 pb-24 pt-10 sm:gap-14 sm:pb-36 sm:pt-14 md:pt-24 lg:grid-cols-[1.25fr_1fr] lg:items-center">
-      <div>
-        <span className="reveal inline-flex items-center gap-2 rounded-full border border-accent/20 bg-accent-soft px-3 py-1.5 text-xs font-semibold text-accent">
-          <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-accent" />Payroll · Compliance · Recruitment
-        </span>
-        <h1 className="reveal mt-6 text-[2.1rem] font-bold leading-[1.06] text-primary sm:mt-7 sm:text-[2.6rem] sm:leading-[1.02] md:text-7xl" style={{ animationDelay: ".05s" }}>
-          Complete HR, payroll & compliance <span className="text-accent">handled for you.</span>
-        </h1>
-        <p className="reveal mt-7 max-w-xl text-lg leading-relaxed text-muted-foreground" style={{ animationDelay: ".12s" }}>
-          From hire to full & final — TruVisory runs payroll, statutory filings and hiring for growing businesses across India.
-        </p>
-        <p className="reveal mt-5 text-sm font-semibold text-accent" style={{ animationDelay: ".18s" }}>Built for Indian employers · Labour Code ready</p>
-        <div className="reveal mt-7 flex flex-wrap gap-3 lg:hidden" style={{ animationDelay: ".22s" }}>
-          <Button asChild size="lg" className="shine bg-accent text-accent-foreground hover:bg-accent/90"><a href={whatsappLink()} target="_blank" rel="noreferrer">Book a free consultation <ArrowRight className="ml-2 h-4 w-4" /></a></Button>
+const Hero = () => {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [selected, select] = useState(0);
+  const item = MODULES[selected];
+  return (
+    <section className="tv-campus" aria-labelledby="tv-heading">
+      <div className="container">
+        <div className="tv-stage">
+          <div className="tv-copy">
+            <p className="tv-eyebrow">HR SERVICES ACROSS INDIA</p>
+            <h1 id="tv-heading">Your people.<br /><span>Our priority.</span></h1>
+            <p className="tv-lead">One team for hiring, payroll and compliance, from your first employee to your next hundred.</p>
+            <div className="tv-links">
+              <button type="button" onClick={() => dialog.current?.showModal()}>Talk to an expert <ArrowRight size={18}/></button>
+              <a href="#tv-services">Explore services</a>
+            </div>
+          </div>
+          <div className="tv-model">
+            <img src="/campus.webp" width="1200" height="1200" alt="Miniature office campus with landscaped gardens and glass towers" />
+            {[0,1,4].map((i) => {
+              const Icon = MODULES[i].icon;
+              return <button key={i} type="button" onClick={() => select(i)} aria-pressed={selected === i} aria-controls="tv-details">
+                <Icon size={17} />{MODULES[i].label}
+              </button>;
+            })}
+          </div>
+        </div>
+        <div id="tv-services">
+          <div className="tv-tabs" role="group" aria-label="Choose a service">
+            {MODULES.map(({icon:Icon,label}, i) => <button type="button" key={label} aria-controls="tv-details" aria-pressed={selected===i} onClick={()=>select(i)}><Icon size={20}/>{label}</button>)}
+          </div>
+          <div id="tv-details" aria-live="polite">
+            <div key={item.id}><h2>{item.title}</h2><p>{item.text}</p></div>
+            <Link to={item.id==="codes"?"/labour-codes":"/services#"+item.id}>Explore {item.label} <ArrowRight size={17}/></Link>
+          </div>
         </div>
       </div>
-      <EnquiryCard />
-    </div>
-  </section>
-);
+      <dialog ref={dialog} aria-label="Request a consultation">
+        <EnquiryCard />
+        <button type="button" aria-label="Close consultation" onClick={()=>dialog.current?.close()}>×</button>
+      </dialog>
+    </section>
+  );
+};
 
 const EnquiryCard = () => {
   const [f, setF] = useState({ name: "", phone: "", size: "", need: "" });
@@ -84,7 +104,7 @@ const EnquiryCard = () => {
 
 const TrustStrip = () => (
   <section className="border-y bg-secondary/60 py-9">
-    <p className="text-center text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">Trusted by employers across industries</p>
+    <p className="text-center text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">Industries we serve</p>
     <div className="fade-mask mt-6 overflow-hidden">
       <div className="marquee flex w-max gap-14">
         {[...INDUSTRIES, ...INDUSTRIES].map((x, i) => <span key={i} className="whitespace-nowrap text-base font-semibold text-muted-foreground/80">{x}</span>)}
@@ -92,67 +112,6 @@ const TrustStrip = () => (
     </div>
   </section>
 );
-
-const Platform = () => {
-  const [id, setId] = useState(MODULES[0].id);
-  const m = MODULES.find((x) => x.id === id)!;
-  return (
-    <section className="relative overflow-hidden bg-soft py-16 sm:py-24 md:py-32">
-      <div className="container">
-        <div className="on-scroll mx-auto max-w-2xl text-center">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Services</p>
-          <h2 className="mt-4 text-3xl font-bold text-primary sm:text-4xl md:text-6xl">Everything HR. <span className="text-accent">One partner.</span></h2>
-          <p className="mt-5 text-lg text-muted-foreground">Every service your HR team needs — deeply connected, carefully managed, easy to work with.</p>
-        </div>
-        <div className="on-scroll mt-16 grid gap-8 lg:grid-cols-[220px_1fr_280px] lg:items-center">
-          <div className="no-scrollbar flex gap-2 overflow-x-auto pb-2 lg:flex-col lg:overflow-visible lg:pb-0">
-            {MODULES.map((x) => (
-              <button key={x.id} onClick={() => setId(x.id)}
-                className={`flex shrink-0 items-center gap-2.5 rounded-full border px-5 py-3 text-sm font-semibold transition-all lg:justify-center ${id === x.id ? "border-transparent bg-accent text-accent-foreground shadow-elevated" : "bg-card text-muted-foreground hover:border-accent/30 hover:text-primary"}`}>
-                <x.icon className="h-4 w-4" />{x.label}
-              </button>
-            ))}
-            <Link to="/services" className="flex shrink-0 items-center gap-2.5 rounded-full border bg-card px-5 py-3 text-sm font-semibold text-muted-foreground transition hover:text-primary lg:justify-center"><LayoutGrid className="h-4 w-4" />All services</Link>
-          </div>
-
-          <div key={id} className="reveal overflow-hidden rounded-2xl border bg-card shadow-elevated">
-            <div className="flex items-center gap-2 border-b bg-secondary/60 px-4 py-3">
-              <span className="h-2.5 w-2.5 rounded-full bg-destructive/60" /><span className="h-2.5 w-2.5 rounded-full bg-warning-soft ring-1 ring-border" /><span className="h-2.5 w-2.5 rounded-full bg-success-soft ring-1 ring-border" />
-              <span className="ml-3 flex-1 truncate rounded-md bg-card px-3 py-1 text-xs text-muted-foreground">truvisory.in/{m.url}</span>
-            </div>
-            <div className="p-5 md:p-6">
-              <div className="flex items-center justify-between">
-                <p className="font-semibold text-primary">{m.panel.head}</p>
-                <span className="rounded-full bg-success-soft px-2.5 py-1 text-xs font-semibold text-success">{m.panel.badge}</span>
-              </div>
-              <div className="mt-4 rounded-xl border p-4">
-                <div className="flex justify-between text-xs text-muted-foreground"><span>Progress</span><span className="font-semibold text-accent">{m.panel.done * 25}%</span></div>
-                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-secondary"><div className="bar-grow h-full rounded-full bg-accent" style={{ width: `${m.panel.done * 25}%` }} /></div>
-                <ul className="mt-4 space-y-2.5">
-                  {m.panel.rows.map((r, i) => (
-                    <li key={r} className="flex items-center gap-2.5 text-sm">
-                      <span className={`grid h-5 w-5 place-items-center rounded-full ${i < m.panel.done ? "bg-success-soft text-success" : "bg-secondary"}`}>{i < m.panel.done && <Check className="h-3 w-3" />}</span>
-                      <span className={i < m.panel.done ? "text-foreground" : "text-muted-foreground"}>{r}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="mt-3 grid grid-cols-2 gap-3">
-                {m.panel.stats.map(([n, l]) => <div key={l} className="rounded-xl border p-4"><p className="font-display text-2xl font-bold text-primary">{n}</p><p className="text-xs text-muted-foreground">{l}</p></div>)}
-              </div>
-            </div>
-          </div>
-
-          <div key={`t-${id}`} className="reveal">
-            <h3 className="text-2xl font-bold text-primary md:text-3xl">{m.title}</h3>
-            <p className="mt-4 leading-relaxed text-muted-foreground">{m.text}</p>
-            <Link to="/services" className="mt-6 inline-flex items-center text-sm font-semibold text-accent hover:underline">Learn more <ArrowRight className="ml-1.5 h-4 w-4" /></Link>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-};
 
 const Pillars = () => (
   <section className="container py-16 sm:py-24 md:py-32">
@@ -262,7 +221,6 @@ const Index = () => (
   <Layout>
     <Hero />
     <TrustStrip />
-    <Platform />
     <Pillars />
     <Codes />
     <Faq />
@@ -271,3 +229,4 @@ const Index = () => (
 );
 
 export default Index;
+
